@@ -12,7 +12,7 @@ FEATS = [
 GENEROS = ["classical", "metal", "house", "samba", "techno",
            "blues", "afrobeat", "hip-hop", "reggae", "punk"]
 
-df = pd.read_csv("../data/raw/dataset.csv")
+df = pd.read_csv(ROOT / "data" / "raw" / "dataset.csv")
 n0 = len(df)
 
 # filtrar primero los géneros elegidos
@@ -27,8 +27,9 @@ df = df.drop_duplicates(subset=["artists", "track_name", "track_genre"])
 # entre géneros (solo entre los 10): se quitan todas las apariciones
 df = df[~df.duplicated(subset=["artists", "track_name"], keep=False)]
 
-# features y clase
-df = df[FEATS + ["track_genre"]]
+# features y clase, y un id único por canción
+df = df[FEATS + ["track_genre"]].reset_index(drop=True) # reset opara que el index sea consecutivo y no tenga huecos
+df.insert(0, "id", df.index)
 
 df.to_csv(ROOT / "data" / "processed" / "dataset_clean.csv", index=False)
 
