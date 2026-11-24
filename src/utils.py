@@ -19,6 +19,7 @@ def cargar_folds(version: str) -> list[dict[str, str | np.ndarray]]:
       "fold"                        nombre del fold
       "X_train", "X_val", "X_test"  features sin estandarizar, shape (n, 9)
       "y_train", "y_val", "y_test"  categorías, shape (n,)
+      "id_test"                     id de cada canción de test, shape (n,), para guardar predicciones
     """
     df = pd.read_csv(PROCESSED / f"dataset_{version}.csv")
     sp = pd.read_csv(PROCESSED / f"splits_{version}.csv")
@@ -35,6 +36,7 @@ def cargar_folds(version: str) -> list[dict[str, str | np.ndarray]]:
             "X_train": tr[FEATS].to_numpy(), "y_train": tr["track_genre"].to_numpy(),
             "X_val": va[FEATS].to_numpy(), "y_val": va["track_genre"].to_numpy(),
             "X_test": te[FEATS].to_numpy(), "y_test": te["track_genre"].to_numpy(),
+            "id_test": te["id"].to_numpy(),
         })
     return folds
 
