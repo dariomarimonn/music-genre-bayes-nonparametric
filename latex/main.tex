@@ -1,0 +1,219 @@
+% =================================================================
+% main.tex — Plantilla estilo "Betting Strategy for the Card Game
+% Tichu" (Eric Yang, Stanford, 2018), usando la clase real
+% emulateapj.cls (AAS / Alexey Vikhlinin, libre en CTAN).
+%
+% El contenido de las secciones es de relleno (placeholders): esta
+% plantilla reproduce el FORMATO visual, no el texto del artículo
+% original.
+% =================================================================
+\documentclass{emulateapj}
+% Opciones útiles si las necesitas más adelante:
+%   \documentclass[iop]{emulateapj}      -> maquetado estilo IOP (más moderno)
+%   \documentclass[onecolumn]{emulateapj} -> una sola columna
+
+\submitted{}   % quita la línea "Draft version ..."
+
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-nodecimaldot,es-noshorthands]{babel}
+\addto\captionsspanish{\renewcommand{\abstractname}{{\normalsize\textsc{Abstract}}}}
+\makeatletter % rótulos en español (emulateapj los tiene fijos en inglés)
+\def\@eapj@tabname{TABLA}
+\def\@eapj@figname{Fig.}
+\def\@keys@name{\textit{Palabras clave:}\/~\mbox{}}
+\g@addto@macro\normalsize{% menos espacio alrededor de las ecuaciones
+  \setlength{\abovedisplayskip}{4pt plus 1pt minus 1pt}%
+  \setlength{\belowdisplayskip}{4pt plus 1pt minus 1pt}%
+  \setlength{\abovedisplayshortskip}{2pt plus 1pt}%
+  \setlength{\belowdisplayshortskip}{2pt plus 1pt}}
+\makeatother
+\usepackage{mathptmx}  
+
+% -------------------- Cabeceras cortas --------------------------
+\shorttitle{TÍTULO CORTO PARA CABECERA}
+\shortauthors{D. Marimón}
+
+\makeatletter  %ajuste de espacio respecto al archivo cls
+\renewcommand{\frontmatter@title@below}{\vspace*{-0.15\baselineskip}\vspace*{0.22in}}
+\renewcommand{\frontmatter@above@affilgroup}{\vspace*{0.22in}}
+\makeatother
+
+
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black]{hyperref}
+
+\begin{document}
+
+\title{CLASIFICADORES BAYESIANOS Y NO PARAMÉTRICOS \\ PARA LA CLASIFICACIÓN DE GÉNEROS MUSICALES  \\ CON DESBALANCEO DE CLASES}
+
+\author{
+  Darío Marimón
+}
+\affil{Universidad de Alicante \\ \texttt{dms94@alu.ua.es}} % se ha quitado la altaffillmark
+
+% Equivalente al pie "Draft version ... / Preprint typeset using..."
+% que aparece bajo el título en el paper original: lo genera la clase
+% automáticamente a partir de \today, no hace falta tocarlo.
+
+\begin{abstract}
+Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod
+tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim
+veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea
+commodo consequat. Duis aute irure dolor in reprehenderit in voluptate
+velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint
+occaecat cupidatat non proident, sunt in culpa qui officia deserunt
+mollit anim id est laborum. HACE FALTA PONER EL RESUMEN REAL DEL TRABAJO.
+s epondra enlace al repo y se comentara que la metodologia esta ahí desrrolada
+\end{abstract}
+
+\keywords{palabra clave 1 --- palabra clave 2 --- palabra clave 3}
+
+% =================================================================
+\section{Introducción}
+
+Un clasificador asigna a cada muestra la clase con mayor probabilidad a posteriori. El núcleo de estas predicciones es la regla de Bayes, $P(c \mid \mathbf{x}) = p(\mathbf{x} \mid c)\,P(c) / p(\mathbf{x})$. En problemas reales, la probabilidad a priori $P(c)$ se estima con un cálculo simple: la proporción de muestras de cada clase en train. Con la verosimilitud $p(\mathbf{x} \mid c)$ no sucede lo mismo, ya que es una densidad que hay que estimar a partir de los datos. La estimación de la verosimilitud puede hacerse de forma paramétrica, suponiendo una forma de densidad concreta, o estimando la densidad directamente a partir de los datos con un enfoque no paramétrico. En los resultados de estas técnicas influyen directamente la proporción inicial de clases, la naturaleza de los datos con los que se trabaja, sus correlaciones y la información que proporcionan. Esto hace que cada clasificador se aleje en distinta medida del error de Bayes.
+  
+Se clasifican 10 géneros musicales con 9 features de audio, usando distintos métodos de estimación de la verosimilitud y la regla k-NN, y se analiza su desempeño en una versión balanceada y otra desbalanceada del dataset.
+ 
+% =================================================================
+\section{Dataset}
+\subsection{Dataset y limpieza}
+Los géneros musicales que se seleccionan son 10 de los 114 (con 1000 canciones cada uno) del \href{https://www.kaggle.com/datasets/maharshipandya/-spotify-tracks-dataset}{Spotify Tracks Dataset} (Pandya, 2022, Kaggle): \textit{classical}, \textit{metal}, \textit{house}, \textit{samba}, \textit{techno}, \textit{blues}, \textit{afrobeat}, \textit{hip-hop}, \textit{reggae} y \textit{punk}. Estos géneros se han elegido por la variedad de comportamiento. Se descartan otros muy parecidos, como \textit{reggaeton}, que comparte 383 canciones con \textit{reggae}, para evitar ruido extra. Además, todos ellos contienen más de 500 muestras.
+
+Del dataset se eliminan las canciones con \texttt{tempo} o \texttt{duration\_ms} igual a cero, por ser valores faltantes. Además, se eliminan las canciones duplicadas, tanto dentro del mismo género como entre géneros distintos, para evitar fugas de datos. Después se seleccionan 9 features: \texttt{duration\_ms}, \texttt{danceability}, \texttt{energy}, \texttt{speechiness}, \texttt{acousticness}, \texttt{instrumentalness}, \texttt{liveness}, \texttt{valence} y \texttt{tempo}. Se elimina \texttt{popularity} porque mide la fama de la canción en Spotify y no una propiedad del audio, y además depende de cómo se muestreó cada género. También se elimina \texttt{loudness}, por estar muy correlacionada con \texttt{energy} ($r = 0.81$) y ser muy asimétrica, mientras que \texttt{energy} está acotada en $[0, 1]$. Además, varias features son poco gaussianas: en el dataset original, \texttt{instrumentalness} vale exactamente 0 en el 34\,\% de las canciones, y \texttt{duration\_ms} y \texttt{speechiness} están muy sesgadas.
+ 
+      
+ 
+\subsection{Versiones balanceada y desbalanceada}
+Para trabajar y hacer el posterior análisis se usan dos versiones del dataset, una balanceada y otra desbalanceada. El desbalanceo se mide con el MeanIR, la media sobre las clases de $\max_k n_k / n_i$, donde $n_i$ es el número de canciones de la clase $i$; una versión se considera desbalanceada si supera 1.15. El dataset limpio ya está desbalanceado (MeanIR = 1.265), así que se queda tal cual. Para la versión balanceada se busca el número máximo de canciones por género que deja el MeanIR en 1.10 y se recortan al azar los géneros que lo superan (tope de 791). Se elige 1.10 y no un balanceo perfecto para descartar menos canciones y dejar margen por debajo de 1.15. Los tamaños de cada versión se muestran en la Tabla~\ref{tab:versiones}.
+ 
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.2}
+\caption{Canciones por género en cada versión.\label{tab:versiones}}
+\begin{tabular}{lcccccc}
+\hline
+ & \textit{afrobeat} & \textit{blues} & \textit{classical} & \textit{hip-hop} & \textit{house} & \\
+\hline
+Desbal. & 948 & 688 & 809 & 680 & 641 & \\
+Bal.    & 791 & 688 & 791 & 680 & 641 & \\
+\hline
+ & \textit{metal} & \textit{punk} & \textit{reggae} & \textit{samba} & \textit{techno} & Total \\
+\hline
+Desbal. & 770 & 820 & 556 & 958 & 940 & 7810 \\
+Bal.    & 770 & 791 & 556 & 791 & 791 & 7290 \\
+\hline
+\end{tabular}
+\end{table} 
+
+% =================================================================
+\section{Metodología}
+
+Antes de aplicar los clasificadores sobre los datos, las features se estandarizan con la media y la desviación del conjunto de entrenamiento, ya que tienen escalas muy distintas. Esto es imprescindible en los métodos basados en distancias, porque sin estandarizar las features con valores más grandes, como \texttt{duration\_ms}, dominarían la distancia.
+
+\subsection{Clasificadores paramétricos}
+
+Los clasificadores paramétricos, en este caso, asumen una distribución gaussiana para todas las features.
+
+\textbf{Naïve Bayes} asume que las features son independientes dentro de cada clase, por lo tanto la verosimilitud se obtiene como el producto de la de cada feature. En este caso las features no son discretas, no basta con contar, para cada valor se obtiene su densidad en una gaussiana, con la media $\mu_{cj}$ y la varianza $\sigma^2_{cj}$ de la feature $j$ en la clase $c$:
+\begin{equation}
+  p(\mathbf{x} \mid c) = \prod_{j=1}^{9} \mathcal{N}\!\left(x_j;\, \mu_{cj}, \sigma^2_{cj}\right)
+\end{equation}
+
+El estimador de máxima verosimilitud (\textit{Maximum Likelihood Estimation}, \textbf{MLE}), a diferencia de Naïve Bayes, no supone independencia entre features, este ajusta una única gaussiana de 9 dimensiones por clase, con su vector de medias $\boldsymbol{\mu}_c$ y su matriz de covarianza completa $\Sigma_c$, de modo que sí capta las correlaciones.
+\begin{equation}
+  p(\mathbf{x} \mid c) = \mathcal{N}\!\left(\mathbf{x};\, \boldsymbol{\mu}_c,\, \Sigma_c + \lambda I\right)
+\end{equation}
+En este caso, cada clase tiene una matriz de covarianza de 45 valores que se estiman con pocas centenas de canciones, por lo tanto algunas correlaciones no son fiables. Para corregirlo se introduce el hiperparámetro $\lambda$, que se suma a la diagonal de la covarianza y ensancha la gaussiana en todas las direcciones.
+
+\subsection{Estimadores de densidad no paramétricos}
+
+Los clasificadores no paramétricos estiman la densidad directamente a partir de los datos.
+
+La aproximación mediante \textbf{histograma} genera un histograma a partir de los datos usando unos intervalos concretos. Al ser una estimación por intervalos, la verosimilitud es la altura del histograma en el intervalo en el que se encuentra el dato. La implementación natural sería un histograma 9-dimensional donde cada celda es una combinación concreta de las features. Con este enfoque, para la cantidad de datos, casi todas las celdas estarían vacías (con 10 intervalos por feature, $10^9$ celdas para unas 470 canciones por género), por lo que la densidad de una canción nueva sería 0 en todos los géneros.
+
+El enfoque utilizado es un histograma 1D por feature y género, en total 90 histogramas, y la verosimilitud se estima con el producto, se puede considerar como un ``Naïve Bayes no paramétrico'':
+\begin{equation}
+  p(\mathbf{x} \mid c) = \prod_{j=1}^{9} \frac{n_{cj}(x_j)}{n_c\, \Delta_j(x_j)}
+\end{equation} 
+donde $n_{cj}(x_j)$ es el número de canciones de la clase $c$ cuya feature $j$ cae en el mismo intervalo que $x_j$, $n_c$ el total de canciones de la clase y $\Delta_j(x_j)$ el ancho del intervalo.
+
+Los intervalos se definen por cuantiles, de modo que todos contienen el mismo número de canciones. Con intervalos del mismo ancho, las features sesgadas como \texttt{duration\_ms} concentrarían casi todos los datos en dos o tres intervalos. Además, se aplica suavizado de Laplace ($\alpha = 1$), este suma 1 a la cuenta de cada intervalo, ya que un intervalo vacío daría densidad 0 y, al multiplicar, anularía la clase por una sola feature. En este caso, el hiperparámetro es el número de intervalos $b$: con pocos la estimación es demasiado tosca, mientras que con muchos cada intervalo tiene pocas canciones, por lo tanto la estimación se vuelve ruidosa.
+
+\smallskip
+En la ventana de \textbf{Parzen}, la densidad en un punto depende de las canciones de train de la clase que hay a su alrededor, dentro de una ventana de ancho $h$. La implementación clásica usa como ventana un hipercubo, pero en 9 dimensiones casi siempre estaría vacío, por lo que la densidad de una canción nueva sería 0. Por eso se usa un kernel gaussiano, este da más peso a las canciones más cercanas y nunca se obtiene densidad 0:
+\begin{equation}
+  p(\mathbf{x} \mid c) = \frac{1}{n_c} \sum_{i=1}^{n_c} \mathcal{N}\!\left(\mathbf{x};\, \mathbf{x}_i,\, h^2 I\right)
+\end{equation}
+A diferencia del histograma, trabaja con las 9 features a la vez, sin suponer independencia. El hiperparámetro $h$ es el ancho de la ventana.
+
+\smallskip
+Por último, el \textbf{kn-NN} funciona al contrario que Parzen. En lugar de fijar el ancho de la ventana, fija el número de vecinos $k$ y mide el volumen $V_k$ de la esfera que llega hasta el $k$-ésimo vecino de la clase.
+\begin{equation} 
+  p(\mathbf{x} \mid c) = \frac{k}{n_c\, V_k(\mathbf{x})}
+\end{equation}
+Así, la ventana se adapta a los datos, por lo que es pequeña donde hay muchas canciones y grande donde hay pocas. El hiperparámetro es el número de vecinos $k$.
+
+\subsection{Regla k-NN}
+
+La \textbf{regla k-NN} estima directamente la probabilidad a posteriori. Para una canción nueva se buscan sus $k$ vecinos más cercanos en todo el conjunto de entrenamiento, sin separar por clases, y la probabilidad de cada clase es la fracción de esos vecinos que pertenecen a ella.
+\begin{equation}
+  P(c \mid \mathbf{x}) = \frac{k_c}{k}
+\end{equation}
+donde $k_c$ es el número de vecinos de la clase $c$. En este caso no hace falta un prior explícito, ya que las clases con más canciones aparecen más entre los vecinos. El hiperparámetro es el número de vecinos $k$, con valores impares para reducir los empates.
+
+\subsection{Optimización de hiperparámetros}
+
+Cada modelo se prueba con los valores de la Tabla~\ref{tab:rejillas} y se elige el que obtiene mejor resultado en validación. Las rejillas se definieron explorando cada hiperparámetro en un fold, de modo que incluyan tanto valores que sobreajustan como valores que suavizan en exceso. Naïve Bayes no tiene hiperparámetros.
+
+\begin{table}[h]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\caption{Rejillas de hiperparámetros.\label{tab:rejillas}}
+\begin{tabular}{lll}
+\hline
+Método & Hiperp. & Valores \\
+\hline
+MLE        & $\lambda$ & 0, $10^{-4}$, $10^{-3}$, $10^{-2}$, $10^{-1}$, 1 \\
+Histograma & $b$       & 5, 10, 15, 20, 30, 50 \\
+Parzen     & $h$       & 0.1, 0.2, 0.3, 0.5, 0.75, 1, 1.5 \\
+kn-NN      & $k$       & 1, 3, 5, 10, 20, 50, 100 \\
+k-NN       & $k$       & 1, 3, 5, 9, 15, 25, 51, 101 \\
+\hline
+\end{tabular}
+\end{table}
+
+%  =================================================================
+\section{Experimentación}
+\subsection{Validación cruzada y particiones}
+\subsection{Métricas} 
+
+
+
+
+% ------------------ Ejemplo de figura ----------------------------
+% \begin{figure}
+%   \centering
+%   \includegraphics[width=\columnwidth]{figura1.pdf}
+%   \caption{Descripción de la figura.\label{fig:ejemplo}}
+% \end{figure}
+
+% =================================================================
+\section{Resultados y análisis}
+\subsection{Análisis por método}
+Presentación y discusión de resultados, referenciando tablas
+(Tab.~\ref{tab:ejemplo}) y figuras según corresponda.
+
+\subsection{Balanceada frente a desbalanceada}
+
+% =================================================================
+\section{Conclusiones y trabajo futuro}
+Resumen de conclusiones y líneas futuras, igual que la Sec.~6 del
+artículo de referencia.
+
+
+\end{document}
