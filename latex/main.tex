@@ -24,11 +24,12 @@
 \def\@eapj@figname{Fig.}
 \def\@keys@name{\textit{Palabras clave:}\/~\mbox{}}
 \g@addto@macro\normalsize{% menos espacio alrededor de las ecuaciones
-  \setlength{\abovedisplayskip}{4pt plus 1pt minus 1pt}%
+  \setlength{\abovedisplayskip}{2pt plus 1pt minus 1pt}%
   \setlength{\belowdisplayskip}{4pt plus 1pt minus 1pt}%
-  \setlength{\abovedisplayshortskip}{2pt plus 1pt}%
+  \setlength{\abovedisplayshortskip}{0pt plus 1pt}%
   \setlength{\belowdisplayshortskip}{2pt plus 1pt}}
 \makeatother
+\setlength{\intextsep}{6pt plus 2pt minus 2pt} % menos hueco alrededor de tablas y figuras [h]
 \usepackage{mathptmx}  
 
 % -------------------- Cabeceras cortas --------------------------
@@ -39,7 +40,6 @@
 \renewcommand{\frontmatter@title@below}{\vspace*{-0.15\baselineskip}\vspace*{0.22in}}
 \renewcommand{\frontmatter@above@affilgroup}{\vspace*{0.22in}}
 \makeatother
-
 
 \usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black]{hyperref}
 
@@ -79,48 +79,23 @@ Se clasifican 10 géneros musicales con 9 features de audio, usando distintos m�
 % =================================================================
 \section{Dataset}
 \subsection{Dataset y limpieza}
-Los géneros musicales que se seleccionan son 10 de los 114 (con 1000 canciones cada uno) del \href{https://www.kaggle.com/datasets/maharshipandya/-spotify-tracks-dataset}{Spotify Tracks Dataset} (Pandya, 2022, Kaggle): \textit{classical}, \textit{metal}, \textit{house}, \textit{samba}, \textit{techno}, \textit{blues}, \textit{afrobeat}, \textit{hip-hop}, \textit{reggae} y \textit{punk}. Estos géneros se han elegido por la variedad de comportamiento. Se descartan otros muy parecidos, como \textit{reggaeton}, que comparte 383 canciones con \textit{reggae}, para evitar ruido extra. Además, todos ellos contienen más de 500 muestras.
+Los géneros musicales que se seleccionan son 10 de los 114 (con 1000 canciones cada uno) del \href{https://www.kaggle.com/datasets/maharshipandya/-spotify-tracks-dataset}{Spotify Tracks Dataset} (Pandya, 2022, Kaggle): \textit{classical}, \textit{metal}, \textit{house}, \textit{samba}, \textit{techno}, \textit{blues}, \textit{afrobeat}, \textit{hip-hop}, \textit{reggae} y \textit{punk}. Estos géneros se han elegido por la variedad de comportamiento. Se descartan otros muy parecidos, como \textit{reggaeton}, que comparte 383 canciones con \textit{reggae}, para evitar ruido extra.
 
-Del dataset se eliminan las canciones con \texttt{tempo} o \texttt{duration\_ms} igual a cero, por ser valores faltantes. Además, se eliminan las canciones duplicadas, tanto dentro del mismo género como entre géneros distintos, para evitar fugas de datos. Después se seleccionan 9 features: \texttt{duration\_ms}, \texttt{danceability}, \texttt{energy}, \texttt{speechiness}, \texttt{acousticness}, \texttt{instrumentalness}, \texttt{liveness}, \texttt{valence} y \texttt{tempo}. Se elimina \texttt{popularity} porque mide la fama de la canción en Spotify y no una propiedad del audio, y además depende de cómo se muestreó cada género. También se elimina \texttt{loudness}, por estar muy correlacionada con \texttt{energy} ($r = 0.81$) y ser muy asimétrica, mientras que \texttt{energy} está acotada en $[0, 1]$. Además, varias features son poco gaussianas: en el dataset original, \texttt{instrumentalness} vale exactamente 0 en el 34\,\% de las canciones, y \texttt{duration\_ms} y \texttt{speechiness} están muy sesgadas.
- 
-      
- 
+Del dataset se eliminan las canciones con \texttt{tempo} o \texttt{duration\_ms} igual a cero, por ser valores faltantes. Además, se eliminan las canciones duplicadas, tanto dentro del mismo género como entre géneros distintos, para evitar fugas de datos. Después se seleccionan 9 features: \texttt{duration\_ms}, \texttt{danceability}, \texttt{energy}, \texttt{speechiness}, \texttt{acousticness}, \texttt{instrumentalness}, \texttt{liveness}, \texttt{valence} y \texttt{tempo}. Se elimina \texttt{popularity} porque mide la fama de la canción en Spotify y no una propiedad del audio, y además depende de cómo se muestreó cada género. También se elimina \texttt{loudness}, por estar muy correlacionada con \texttt{energy} ($r = 0.81$) y ser muy asimétrica, mientras que \texttt{energy} está acotada en $[0, 1]$. Además, varias features son poco gaussianas en el dataset original, \texttt{instrumentalness} vale exactamente 0 en el 34\,\% de las canciones, y \texttt{duration\_ms} y \texttt{speechiness} están muy sesgadas.
+
 \subsection{Versiones balanceada y desbalanceada}
-Para trabajar y hacer el posterior análisis se usan dos versiones del dataset, una balanceada y otra desbalanceada. El desbalanceo se mide con el MeanIR, la media sobre las clases de $\max_k n_k / n_i$, donde $n_i$ es el número de canciones de la clase $i$; una versión se considera desbalanceada si supera 1.15. El dataset limpio ya está desbalanceado (MeanIR = 1.265), así que se queda tal cual. Para la versión balanceada se busca el número máximo de canciones por género que deja el MeanIR en 1.10 y se recortan al azar los géneros que lo superan (tope de 791). Se elige 1.10 y no un balanceo perfecto para descartar menos canciones y dejar margen por debajo de 1.15. Los tamaños de cada versión se muestran en la Tabla~\ref{tab:versiones}.
- 
-\begin{table}[h]
-\centering
-\small
-\setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.2}
-\caption{Canciones por género en cada versión.\label{tab:versiones}}
-\begin{tabular}{lcccccc}
-\hline
- & \textit{afrobeat} & \textit{blues} & \textit{classical} & \textit{hip-hop} & \textit{house} & \\
-\hline
-Desbal. & 948 & 688 & 809 & 680 & 641 & \\
-Bal.    & 791 & 688 & 791 & 680 & 641 & \\
-\hline
- & \textit{metal} & \textit{punk} & \textit{reggae} & \textit{samba} & \textit{techno} & Total \\
-\hline
-Desbal. & 770 & 820 & 556 & 958 & 940 & 7810 \\
-Bal.    & 770 & 791 & 556 & 791 & 791 & 7290 \\
-\hline
-\end{tabular}
-\end{table} 
+Para trabajar y hacer el posterior análisis se usan dos versiones del dataset, una balanceada y otra desbalanceada. El desbalanceo se mide con el MeanIR, la media sobre las clases de $\max_k n_k / n_i$, donde $n_i$ es el número de canciones de la clase $i$; una versión se considera desbalanceada si supera 1.15. El dataset limpio ya está desbalanceado (MeanIR = 1.265), así que se queda tal cual. Para la versión balanceada se busca el número máximo de canciones por género que deja el MeanIR en 1.10 y se recortan al azar los géneros que lo superan (tope de 791). Se elige 1.10 y no un balanceo perfecto para descartar menos canciones y dejar margen por debajo de 1.15. En la versión desbalanceada los géneros tienen entre 556 (\textit{reggae}) y 958 canciones (\textit{samba}), con 7810 en total. En la balanceada se recortan \textit{afrobeat}, \textit{classical}, \textit{punk}, \textit{samba} y \textit{techno}, y quedan 7290 canciones.
 
 % =================================================================
 \section{Metodología}
 
-Antes de aplicar los clasificadores sobre los datos, las features se estandarizan con la media y la desviación del conjunto de entrenamiento, ya que tienen escalas muy distintas. Esto es imprescindible en los métodos basados en distancias, porque sin estandarizar las features con valores más grandes, como \texttt{duration\_ms}, dominarían la distancia.
+Antes de aplicar los clasificadores sobre los datos, las features se estandarizan con la media y la desviación del conjunto de entrenamiento de cada fold, ya que tienen escalas muy distintas. Esto es imprescindible en los métodos basados en distancias, porque sin estandarizar las features con valores más grandes, como \texttt{duration\_ms}, dominarían la distancia.
 
-\subsection{Clasificadores paramétricos}
-
-Los clasificadores paramétricos, en este caso, asumen una distribución gaussiana para todas las features.
+\subsection{Clasificadores paramétricos} 
 
 \textbf{Naïve Bayes} asume que las features son independientes dentro de cada clase, por lo tanto la verosimilitud se obtiene como el producto de la de cada feature. En este caso las features no son discretas, no basta con contar, para cada valor se obtiene su densidad en una gaussiana, con la media $\mu_{cj}$ y la varianza $\sigma^2_{cj}$ de la feature $j$ en la clase $c$:
 \begin{equation}
-  p(\mathbf{x} \mid c) = \prod_{j=1}^{9} \mathcal{N}\!\left(x_j;\, \mu_{cj}, \sigma^2_{cj}\right)
+  p(\mathbf{x} \mid c) = \prod\nolimits_{j=1}^{9} \mathcal{N}\!\left(x_j;\, \mu_{cj}, \sigma^2_{cj}\right)
 \end{equation}
 
 El estimador de máxima verosimilitud (\textit{Maximum Likelihood Estimation}, \textbf{MLE}), a diferencia de Naïve Bayes, no supone independencia entre features, este ajusta una única gaussiana de 9 dimensiones por clase, con su vector de medias $\boldsymbol{\mu}_c$ y su matriz de covarianza completa $\Sigma_c$, de modo que sí capta las correlaciones.
@@ -131,26 +106,22 @@ En este caso, cada clase tiene una matriz de covarianza de 45 valores que se est
 
 \subsection{Estimadores de densidad no paramétricos}
 
-Los clasificadores no paramétricos estiman la densidad directamente a partir de los datos.
-
 La aproximación mediante \textbf{histograma} genera un histograma a partir de los datos usando unos intervalos concretos. Al ser una estimación por intervalos, la verosimilitud es la altura del histograma en el intervalo en el que se encuentra el dato. La implementación natural sería un histograma 9-dimensional donde cada celda es una combinación concreta de las features. Con este enfoque, para la cantidad de datos, casi todas las celdas estarían vacías (con 10 intervalos por feature, $10^9$ celdas para unas 470 canciones por género), por lo que la densidad de una canción nueva sería 0 en todos los géneros.
 
 El enfoque utilizado es un histograma 1D por feature y género, en total 90 histogramas, y la verosimilitud se estima con el producto, se puede considerar como un ``Naïve Bayes no paramétrico'':
 \begin{equation}
-  p(\mathbf{x} \mid c) = \prod_{j=1}^{9} \frac{n_{cj}(x_j)}{n_c\, \Delta_j(x_j)}
+  p(\mathbf{x} \mid c) = \prod\nolimits_{j=1}^{9} \frac{n_{cj}(x_j)}{n_c\, \Delta_j(x_j)}
 \end{equation} 
-donde $n_{cj}(x_j)$ es el número de canciones de la clase $c$ cuya feature $j$ cae en el mismo intervalo que $x_j$, $n_c$ el total de canciones de la clase y $\Delta_j(x_j)$ el ancho del intervalo.
+donde $n_{cj}$ son las canciones de $c$ en el intervalo de ancho $\Delta_j$.
 
 Los intervalos se definen por cuantiles, de modo que todos contienen el mismo número de canciones. Con intervalos del mismo ancho, las features sesgadas como \texttt{duration\_ms} concentrarían casi todos los datos en dos o tres intervalos. Además, se aplica suavizado de Laplace ($\alpha = 1$), este suma 1 a la cuenta de cada intervalo, ya que un intervalo vacío daría densidad 0 y, al multiplicar, anularía la clase por una sola feature. En este caso, el hiperparámetro es el número de intervalos $b$: con pocos la estimación es demasiado tosca, mientras que con muchos cada intervalo tiene pocas canciones, por lo tanto la estimación se vuelve ruidosa.
 
-\smallskip
 En la ventana de \textbf{Parzen}, la densidad en un punto depende de las canciones de train de la clase que hay a su alrededor, dentro de una ventana de ancho $h$. La implementación clásica usa como ventana un hipercubo, pero en 9 dimensiones casi siempre estaría vacío, por lo que la densidad de una canción nueva sería 0. Por eso se usa un kernel gaussiano, este da más peso a las canciones más cercanas y nunca se obtiene densidad 0:
 \begin{equation}
-  p(\mathbf{x} \mid c) = \frac{1}{n_c} \sum_{i=1}^{n_c} \mathcal{N}\!\left(\mathbf{x};\, \mathbf{x}_i,\, h^2 I\right)
+  p(\mathbf{x} \mid c) = \frac{1}{n_c} \sum\nolimits_{i=1}^{n_c} \mathcal{N}\!\left(\mathbf{x};\, \mathbf{x}_i,\, h^2 I\right)
 \end{equation}
 A diferencia del histograma, trabaja con las 9 features a la vez, sin suponer independencia. El hiperparámetro $h$ es el ancho de la ventana.
 
-\smallskip
 Por último, el \textbf{kn-NN} funciona al contrario que Parzen. En lugar de fijar el ancho de la ventana, fija el número de vecinos $k$ y mide el volumen $V_k$ de la esfera que llega hasta el $k$-ésimo vecino de la clase.
 \begin{equation} 
   p(\mathbf{x} \mid c) = \frac{k}{n_c\, V_k(\mathbf{x})}
@@ -167,33 +138,21 @@ donde $k_c$ es el número de vecinos de la clase $c$. En este caso no hace falta
 
 \subsection{Optimización de hiperparámetros}
 
-Cada modelo se prueba con los valores de la Tabla~\ref{tab:rejillas} y se elige el que obtiene mejor resultado en validación. Las rejillas se definieron explorando cada hiperparámetro en un fold, de modo que incluyan tanto valores que sobreajustan como valores que suavizan en exceso. Naïve Bayes no tiene hiperparámetros.
-
-\begin{table}[h]
-\centering
-\small
-\renewcommand{\arraystretch}{1.2}
-\caption{Rejillas de hiperparámetros.\label{tab:rejillas}}
-\begin{tabular}{lll}
-\hline
-Método & Hiperp. & Valores \\
-\hline
-MLE        & $\lambda$ & 0, $10^{-4}$, $10^{-3}$, $10^{-2}$, $10^{-1}$, 1 \\
-Histograma & $b$       & 5, 10, 15, 20, 30, 50 \\
-Parzen     & $h$       & 0.1, 0.2, 0.3, 0.5, 0.75, 1, 1.5 \\
-kn-NN      & $k$       & 1, 3, 5, 10, 20, 50, 100 \\
-k-NN       & $k$       & 1, 3, 5, 9, 15, 25, 51, 101 \\
-\hline
-\end{tabular}
-\end{table}
+Cada modelo se prueba con una rejilla de valores y se elige el que obtiene mejor resultado en validación. Las rejillas son $\lambda \in \{0, 10^{-4}, 10^{-3}, 10^{-2}, 10^{-1}, 1\}$ en MLE, $b \in \{5, 10, 15, 20, 30, 50\}$ en el histograma, $h \in \{0.1, 0.2, 0.3, 0.5, 0.75, 1, 1.5\}$ en Parzen, $k \in \{1, 3, 5, 10, 20, 50, 100\}$ en kn-NN y $k \in \{1, 3, 5, 9, 15, 25, 51, 101\}$ en k-NN. Cubren desde valores que sobreajustan hasta valores que suavizan en exceso. Naïve Bayes no tiene hiperparámetros.
 
 %  =================================================================
 \section{Experimentación}
 \subsection{Validación cruzada y particiones}
-\subsection{Métricas} 
 
+Se utiliza la validación cruzada estratificada con 5 folds ($k = 5$), esta mantiene en cada fold la proporción de géneros de los datos y su distribución. Mantener la proporción favorece que cada fold represente el mismo problema que el dataset completo, por lo tanto los resultados de los folds son comparables entre sí y la versión desbalanceada conserva su desbalanceo en train, validación y test. 
 
+En cada fold, uno de los cinco bloques (20\,\%) es test y del resto se separa un 25\,\% para validación, por lo tanto la partición queda en 60\,/\,20\,/\,20, con validación y test del mismo tamaño para que elegir los hiperparámetros sea tan fiable como medir el resultado final. Los tamaños son 4374\,/\,1458\,/\,1458 en la versión balanceada y 4686\,/\,1562\,/\,1562 en la desbalanceada. Se descarta \textit{leave-one-out} por ser inviable con Parzen y los métodos que usan vecinos (NN).
 
+\subsection{Métricas}
+
+Dado que en la versión desbalanceada unos géneros tienen más canciones que otros, se utiliza como métrica principal el F1 macro, que calcula el F1 de cada género, la media armónica entre su precisión y su recall, y hace la media sin tener en cuenta su tamaño. La accuracy, en cambio, cuenta cada canción por igual, por lo tanto favorece a los géneros con más canciones. La accuracy se da como métrica secundaria y, al ser un desbalanceo moderado (MeanIR = 1.265), se espera que ambas sean parecidas. De cada métrica se reporta la media y la desviación típica sobre los 5 folds.
+
+En cada fold, versión y modelo, el modelo se entrena con train para cada valor de su rejilla, se elige el de mejor F1 macro en validación y se evalúa en test con ese hiperparámetro, sin volver a entrenar. El conjunto de test no interviene en ninguna decisión.
 
 % ------------------ Ejemplo de figura ----------------------------
 % \begin{figure}
@@ -204,16 +163,62 @@ k-NN       & $k$       & 1, 3, 5, 9, 15, 25, 51, 101 \\
 
 % =================================================================
 \section{Resultados y análisis}
+
+\begin{table}[h]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.2}
+\caption{Resultados en test (media $\pm$ desviación en 5 folds). Gana: folds en que gana la balanceada.\label{tab:resultados}}
+\begin{tabular}{llcccccc}
+\hline
+ & & \multicolumn{2}{c}{F1 macro} & \multicolumn{2}{c}{Accuracy} & & \\
+Método & Hiperp. & Bal. & Desbal. & Bal. & Desbal. & $\Delta$ & Gana \\
+\hline
+NB     & ---             & .463 $\pm$ .007 & .460 $\pm$ .010 & .484 & .485 & +.003 & 2/5 \\
+MLE    & $\lambda = 0.1$ & .506 $\pm$ .009 & .497 $\pm$ .011 & .518 & .514 & +.009 & 3/5 \\
+Hist.  & $b = 15$        & .519 $\pm$ .007 & .512 $\pm$ .014 & .529 & .528 & +.007 & 4/5 \\
+Parzen & $h = 0.5$       & .520 $\pm$ .012 & .513 $\pm$ .015 & .530 & .529 & +.007 & 3/5 \\
+kn-NN  & $k = 10$        & .519 $\pm$ .005 & .515 $\pm$ .004 & .531 & .531 & +.005 & 4/5 \\
+k-NN   & $k = 25$        & .526 $\pm$ .009 & .519 $\pm$ .010 & .537 & .534 & +.007 & 4/5 \\
+\hline
+\end{tabular}
+\end{table}
+ 
 \subsection{Análisis por método}
-Presentación y discusión de resultados, referenciando tablas
-(Tab.~\ref{tab:ejemplo}) y figuras según corresponda.
+
+La Fig.~\ref{fig:f1_genero} muestra el F1 de cada género con cada método en la versión balanceada. En la desbalanceada el orden de los métodos es el mismo (Tabla~\ref{tab:resultados}), el análisis se hace sobre la balanceada.
+
+%===============================================================
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=\columnwidth]{../results/fig_f1_genero.pdf}
+  \caption{F1 en test por género y método en la versión balanceada (media de 5 folds).\label{fig:f1_genero}}
+\end{figure}
+%==============================================================
+
+Naïve Bayes obtiene el peor resultado (0.463), y el género en el que más falla es \textit{hip-hop} (0.23). Al revisar sus predicciones, el 52\,\% de las canciones de \textit{hip-hop} se clasifican como \textit{reggae}. La causa principal es \texttt{instrumentalness}, que en ambos géneros vale prácticamente 0 en casi el 90\,\% de las canciones. Unas pocas canciones de \textit{hip-hop} con valores altos ensanchan su gaussiana, por lo que esta tiene menos densidad en el 0 que la de \textit{reggae}, y en el 96\,\% de las canciones de \textit{hip-hop} esta feature favorece a \textit{reggae}. Es un ejemplo claro de lo que ocurre al suponer una gaussiana en una feature que no lo es.
+
+MLE añade las correlaciones entre features, lo que debería suponer una mejora, y así sucede en todos los folds (0.506, 4 puntos más). Las features sí están relacionadas dentro de cada género, por ejemplo \texttt{energy} y \texttt{acousticness} ($r$ entre $-0.25$ y $-0.59$ según el género), y Naïve Bayes cuenta esa información dos veces como si fuera independiente. Con $\lambda = 0.1$, el más elegido (7 de 10 folds), se suaviza un poco la covarianza sin llegar a perder las correlaciones.
+
+El histograma, al contrario que MLE, mantiene la independencia y sólo cambia la forma de la densidad, y aun así mejora más (0.519). Por lo tanto, se podría concluir que el problema principal de Naïve Bayes es la forma gaussiana más que la independencia. En \texttt{instrumentalness}, el histograma sólo cuenta cuántas canciones caen en el intervalo del 0, que es parecido en ambos géneros, y la confusión de \textit{hip-hop} con \textit{reggae} baja al 22\,\%.
+
+Parzen (0.520) y kn-NN (0.519) al no suponer ni forma ni independencia, cabría esperar que sumaran las mejoras de MLE y del histograma, sin embargo, apenas superan al histograma. Una posible causa es la dimensionalidad, con 9 features las canciones están muy separadas entre sí y la más cercana ya no es tan parecida, por lo tanto hace falta una ventana grande ($h = 0.5$, $k = 10$) que suaviza la densidad y se pierde parte de la ventaja de no suponer ninguna forma. La regla k-NN obtiene el mejor resultado (0.526), aunque solo supera a kn-NN en 3 de los 5 folds, y al histograma y a Parzen en 4, por lo que en la práctica rinden igual.
 
 \subsection{Balanceada frente a desbalanceada}
 
-% =================================================================
-\section{Conclusiones y trabajo futuro}
-Resumen de conclusiones y líneas futuras, igual que la Sec.~6 del
-artículo de referencia.
+Al igualar el número de canciones por género, cabría esperar que la versión balanceada obtuviera un F1 macro mayor, y así sucede con los seis métodos ($\Delta$ entre +0.003 y +0.009, Tabla~\ref{tab:resultados}). Sin embargo, la mejora es muy pequeña y poco consistente, ningún método gana en los 5 folds y Naïve Bayes sólo gana en 2, por lo tanto no se puede afirmar que una versión sea mejor que la otra.
+ 
+Esto puede deberse a que el desbalanceo es moderado (MeanIR = 1.265). En la desbalanceada, los géneros con más canciones se predicen algo más a menudo, ya que tienen más peso en el prior de los métodos bayesianos y aparecen más entre los vecinos en k-NN. Por lo tanto, se aciertan algo más las canciones de \textit{afrobeat} y \textit{samba}, los dos géneros más recortados en la balanceada, mientras que se fallan algo más las de \textit{punk}, \textit{hip-hop} o \textit{blues}, entre 1 y 2 puntos en cada caso. Lo que se gana en unos géneros se pierde en otros, por lo que el F1 macro apenas cambia.
 
+Los géneros \textit{classical} y \textit{techno} son los que mejor se clasifican con todos los métodos, mientras que a \textit{blues} y \textit{hip-hop} les sucede lo contrario (Fig.~\ref{fig:f1_genero}). Estos resultados no dependen del método, esto apunta a que el límite está en los datos y en las features, y puede deberse a un error de Bayes alto con estas 9 features. Por ejemplo, \textit{metal} y \textit{punk} tienen casi la misma \texttt{energy} y \texttt{acousticness}, por lo que el 28\,\% de las canciones de \textit{punk} se clasifican como \textit{metal}. Si las features no separan dos géneros, ningún clasificador puede hacerlo.
+ 
+%    =================================================================
+\section{Conclusiones y trabajo futuro}
+
+Los métodos no paramétricos y la regla k-NN obtienen los mejores resultados por delante de MLE y de Naïve Bayes. El principal problema de los clasificadores paramétricos es suponer gaussianas en features que no lo son, como \texttt{instrumentalness}, más que suponer independencia. El desbalanceo moderado del dataset apenas cambia el F1 macro, sólo desplaza aciertos entre géneros. La limitación principal es la naturaleza de los datos, ya que muchas de las features no permiten separar géneros parecidos, de manera que probablemente hay un alto error de Bayes.
+
+Como trabajo futuro, se podrían transformar las features más sesgadas y añadir información que distinga mejor los géneros.
 
 \end{document}
+     
